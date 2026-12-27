@@ -214,7 +214,7 @@ const info=$('#info'),dlg=$('#dlg');
 
 // ---------- data
 const P={};(D.people||[]).forEach(p=>P[p.id]=p);
-const SRC={};(D.sources||[]).forEach(s=>SRC[s.id]=s);
+const SRC={};(D.sources||[]).forEach(s=>{if(s.imgs)s.img=s.imgs[0]});(D.sources||[]).forEach(s=>SRC[s.id]=s);
 const par={},kids={},sps={};
 for(const l of D.links||[]){
  if(l.type==='parent'){if(!P[l.parent]||!P[l.child])continue;(par[l.child]=par[l.child]||[]).push({i:l.parent,g:l.grade,s:l.sources||[]});(kids[l.parent]=kids[l.parent]||[]).push({i:l.child,g:l.grade,s:l.sources||[]})}
@@ -314,7 +314,7 @@ const page=$('#vpage');
 const peopleLine=a=>{a=(a||[]).filter(i=>P[i]);return a.length?`<p>${a.map(whoBtn).join(' · ')}</p>`:''};
 function drawPage(m){let h='';
  if(m==='timeline'){const ev=(D.timeline||[]).slice().sort((a,b)=>yno(a.year)-yno(b.year));
-  h=`<h2>${TX.timeline}</h2><p class="sub">${TX.tlSub}</p><div class="tl">`+ev.map(e=>`<b>${esc(e.year||'')}</b><div class="card"><p style="margin:0">${esc(e.text)} ${grade(e.grade)}</p>${e.detail?`<p class="det">${esc(e.detail)}</p>`:''}${peopleLine(e.people)}${srcs(e.sources)}</div>`).join('')+`</div>`}
+  h=`<h2>${TX.timeline}</h2><p class="sub">${TX.tlSub}</p><div class="tl">`+ev.map(e=>`<b>${esc(e.year||'')}</b><div class="card"><p style="margin:0">${esc(e.text)} ${grade(e.grade)}</p>${e.detail?`<p class="det">${esc(e.detail)}</p>`:''}${peopleLine(e.people)}${(e.people||[]).filter(i=>P[i]&&P[i].kin).map(i=>`<p class="kin">${esc(P[i].name)}: ${esc(P[i].kin)}</p>`).join('')}${srcs(e.sources)}</div>`).join('')+`</div>`}
  if(m==='stories')h=`<h2>${TX.stories}</h2><p class="sub">${TX.stSub}</p>`+(D.stories||[]).map(s=>`<div class="card"><h3>${esc(s.title)}</h3><span class="yr">${esc(s.year||'')}</span>${grade(s.grade)}<p>${esc(s.text)}</p>${peopleLine(s.people)}${(s.sources||[]).filter(i=>SRC[i]).length?docs(s.sources.filter(i=>SRC[i])):''}</div>`).join('');
  if(m==='sources')h=`<h2>${TX.sources} (${(D.sources||[]).length})</h2><p class="sub">${TX.srSub}</p>`+(D.sources||[]).map(s=>`<div class="card"><h3>${esc(s.title)}</h3><span class="yr">${esc(s.id)}${s.kind?' · '+esc(s.kind):''}</span>${s.quote?`<p class="quote">${esc(s.quote)}</p>`:''}${peopleLine(s.people)}<div class="docs">${s.img?`<button class="doc" data-src="${s.id}"><img src="${s.img}" alt="" loading="lazy"><span>${TX.open}</span></button>`:''}</div>${s.url?`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${TX.link}</a></p>`:''}</div>`).join('');
  if(m==='questions')h=`<h2>${TX.questions}</h2><p class="sub">${TX.qSub}</p>`+(D.questions||[]).map(q=>`<div class="card" style="--c:#9a7430"><h3>${esc(q.q)}</h3>${q.why?`<p>${TX.why}${esc(q.why)}</p>`:''}${q.ask?`<p class="un">${TX.ask}${esc(q.ask)}</p>`:''}${peopleLine(q.people)}</div>`).join('');

@@ -86,9 +86,9 @@ def image(path, width=1400):
         print("  missing image:", path); return None
     try:
         from PIL import Image
-        im = Image.open(path).convert("RGB"); im.thumbnail((width, width * 2))
-        buf = io.BytesIO(); im.save(buf, "JPEG", quality=82)
-        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+        im = Image.open(path).convert("RGB"); im.thumbnail((width, 1800))
+        buf = io.BytesIO(); im.save(buf, "WEBP", quality=74)
+        return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
     except ImportError:
         mime = mimetypes.guess_type(path.name)[0] or "image/jpeg"
         return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
@@ -134,8 +134,7 @@ def main():
         imgs = [image(src.parent / f) for f in [s.get("file"), *s.get("files", [])] if f]
         missing += imgs.count(None)
         s["imgs"] = [i for i in imgs if i]
-        if s["imgs"]: s["img"] = s["imgs"][0]
-        else: del s["imgs"]
+        if not s["imgs"]: del s["imgs"]
         s.pop("file", None); s.pop("files", None)
     for p in d.get("people", []):
         if p.get("photo"):
