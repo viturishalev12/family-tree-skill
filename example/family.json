@@ -1,0 +1,77 @@
+{
+ "title": "משפחת לדוגמה",
+ "lang": "he",
+ "root": "P1",
+ "people": [
+  {"id": "P1", "name": "נועה לדוגמה", "sex": "f", "living": true, "branch": "לדוגמה"},
+  {"id": "P2", "name": "דוד לדוגמה", "sex": "m", "living": true, "branch": "לדוגמה"},
+  {"id": "P3", "name": "רחל אוחנה", "sex": "f", "living": true, "branch": "אוחנה"},
+  {"id": "P4", "name": "יוסף לדוגמה", "sex": "m", "born": "1921", "died": "1998", "living": false, "branch": "לדוגמה", "about": "נולד בלודז', עלה ב-1947 באונייה מאיטליה ועבד כחייט בחיפה. דמות בדויה, לדוגמה בלבד."},
+  {"id": "P5", "name": "מרים גולדברג", "sex": "f", "born": "1925", "died": "2010", "living": false, "branch": "גולדברג", "about": "נולדה בווילנה. דמות בדויה."},
+  {"id": "P6", "name": "מסעוד אוחנה", "sex": "m", "born": "1918", "died": "1985", "living": false, "branch": "אוחנה", "about": "נולד במרקש, עלה ב-1955 דרך מרסיי והתיישב בדימונה. דמות בדויה."},
+  {"id": "P7", "name": "סוליקה בן חמו", "sex": "f", "born": "בערך 1922", "died": "1999", "living": false, "branch": "בן חמו", "aka": "נקראה גם שולמית"},
+  {"id": "P8", "name": "אברהם לדוגמה", "sex": "m", "born": "בערך 1890", "died": "1942", "living": false, "branch": "לדוגמה"},
+  {"id": "P9", "name": "חיה", "sex": "f", "died": "1942", "living": false, "branch": "לדוגמה"},
+  {"id": "P10", "name": "יעקב אוחנה", "sex": "m", "born": "בערך 1885", "living": false, "branch": "אוחנה"},
+  {"id": "P11", "name": "אורי לדוגמה", "sex": "m", "living": true, "branch": "לדוגמה"},
+  {"id": "P12", "name": "שרה לדוגמה", "sex": "f", "born": "1923", "died": "1942", "living": false, "branch": "לדוגמה"}
+ ],
+ "links": [
+  {"type": "parent", "parent": "P2", "child": "P1", "grade": "family", "sources": []},
+  {"type": "parent", "parent": "P3", "child": "P1", "grade": "family", "sources": []},
+  {"type": "parent", "parent": "P2", "child": "P11", "grade": "family", "sources": []},
+  {"type": "spouse", "a": "P2", "b": "P3", "grade": "family", "sources": []},
+  {"type": "parent", "parent": "P4", "child": "P2", "grade": "proven", "sources": ["S1", "S2"]},
+  {"type": "parent", "parent": "P5", "child": "P2", "grade": "proven", "sources": ["S1", "S2"]},
+  {"type": "spouse", "a": "P4", "b": "P5", "grade": "proven", "sources": ["S1", "S2"], "year": "1950"},
+  {"type": "parent", "parent": "P6", "child": "P3", "grade": "probable", "sources": ["S3"]},
+  {"type": "parent", "parent": "P7", "child": "P3", "grade": "probable", "sources": ["S3"]},
+  {"type": "spouse", "a": "P6", "b": "P7", "grade": "probable", "sources": ["S3"]},
+  {"type": "parent", "parent": "P8", "child": "P4", "grade": "probable", "sources": ["S4"]},
+  {"type": "parent", "parent": "P9", "child": "P4", "grade": "probable", "sources": ["S4"]},
+  {"type": "parent", "parent": "P8", "child": "P12", "grade": "possible", "sources": ["S4"]},
+  {"type": "parent", "parent": "P10", "child": "P6", "grade": "possible", "sources": ["S3"]}
+ ],
+ "sources": [
+  {"id": "S1", "kind": "מצבה", "title": "מצבת יוסף לדוגמה, בית העלמין חיפה", "url": "", "quote": "פ\"נ יוסף בן אברהם וחיה", "people": ["P4"]},
+  {"id": "S2", "kind": "תעודת נישואין", "title": "תעודת נישואין, רבנות חיפה, 1950", "url": "", "quote": "החתן יוסף בן אברהם, הכלה מרים בת צבי", "people": ["P4", "P5"]},
+  {"id": "S3", "kind": "רשימת עולים", "title": "רשימת נוסעים, מרסיי–חיפה, 1955", "url": "", "quote": "אוחנה מסעוד, 37, אשתו סוליקה, 33", "people": ["P6", "P7"]},
+  {"id": "S4", "kind": "דף עד", "title": "דף עד ביד ושם על אברהם לדוגמה", "url": "", "quote": "נספה ב-1942. מוסר הדף: בנו יוסף", "people": ["P8", "P9", "P12"]}
+ ],
+ "places": [
+  {"id": "lodz", "name": "לודז'", "name_local": "Łódź", "lat": 51.7592, "lon": 19.456, "country": "פולין", "precision": "city", "about": "עיר תעשייה במרכז פולין. לפני המלחמה חיו בה יותר מ-200 אלף יהודים.",
+   "people": [{"person": "P4", "role": "born", "year": "1921", "grade": "probable", "sources": ["S2"], "note": ""},
+              {"person": "P8", "role": "lived", "year": "", "grade": "probable", "sources": ["S4"], "note": ""},
+              {"person": "P8", "role": "died", "year": "1942", "grade": "probable", "sources": ["S4"], "note": "לפי דף העד"},
+              {"person": "P12", "role": "born", "year": "1923", "grade": "possible", "sources": ["S4"], "note": ""}]},
+  {"id": "vilna", "name": "וילנה", "name_local": "Vilnius", "lat": 54.6872, "lon": 25.2797, "country": "ליטא", "precision": "city", "about": "",
+   "people": [{"person": "P5", "role": "born", "year": "1925", "grade": "family", "sources": [], "note": "במשפחה סיפרו"}]},
+  {"id": "marrakesh", "name": "מרקש, המלאח", "name_local": "مراكش", "lat": 31.6205, "lon": -7.9826, "country": "מרוקו", "precision": "neighbourhood", "about": "הרובע היהודי של מרקש, ליד ארמון המלך.",
+   "people": [{"person": "P6", "role": "born", "year": "1918", "grade": "probable", "sources": ["S3"], "note": ""},
+              {"person": "P7", "role": "born", "year": "", "grade": "possible", "sources": ["S3"], "note": ""},
+              {"person": "P10", "role": "lived", "year": "", "grade": "possible", "sources": ["S3"], "note": ""}]},
+  {"id": "marseille", "name": "מרסיי", "name_local": "Marseille", "lat": 43.2965, "lon": 5.3698, "country": "צרפת", "precision": "city", "about": "נמל היציאה של רוב עולי צפון אפריקה.",
+   "people": [{"person": "P6", "role": "passed", "year": "1955", "grade": "probable", "sources": ["S3"], "note": "מחנה המעבר"},
+              {"person": "P7", "role": "passed", "year": "1955", "grade": "probable", "sources": ["S3"], "note": ""}]},
+  {"id": "haifa", "name": "חיפה", "name_local": "", "lat": 32.8191, "lon": 34.9983, "country": "ישראל", "precision": "city", "about": "",
+   "people": [{"person": "P4", "role": "lived", "year": "1947", "grade": "proven", "sources": ["S1", "S2"], "note": "חייט"},
+              {"person": "P4", "role": "buried", "year": "1998", "grade": "probable", "sources": ["S1"], "note": ""},
+              {"person": "P5", "role": "lived", "year": "1950", "grade": "probable", "sources": ["S2"], "note": ""}]},
+  {"id": "dimona", "name": "דימונה", "name_local": "", "lat": 31.0694, "lon": 35.0333, "country": "ישראל", "precision": "city", "about": "",
+   "people": [{"person": "P6", "role": "lived", "year": "1955", "grade": "probable", "sources": ["S3"], "note": ""},
+              {"person": "P7", "role": "lived", "year": "1955", "grade": "probable", "sources": ["S3"], "note": ""}]}
+ ],
+ "stories": [
+  {"title": "החייט מלודז'", "year": "1947", "grade": "probable", "text": "יוסף הגיע לחיפה לבדו. בתעודת הנישואין מ-1950 הוא רשום כחייט, ובדף העד שמילא על אביו כתב שכל המשפחה נשארה בלודז'.", "people": ["P4", "P8"], "sources": ["S2", "S4"]}
+ ],
+ "timeline": [
+  {"year": "1921", "text": "יוסף נולד בלודז'", "people": ["P4"], "grade": "probable", "sources": ["S2"]},
+  {"year": "1942", "text": "אברהם וחיה נספים", "people": ["P8", "P9"], "grade": "probable", "sources": ["S4"]},
+  {"year": "1950", "text": "יוסף ומרים נישאים בחיפה", "people": ["P4", "P5"], "grade": "proven", "sources": ["S1", "S2"]},
+  {"year": "1955", "text": "משפחת אוחנה עולה ממרסיי לחיפה", "people": ["P6", "P7"], "grade": "probable", "sources": ["S3"]}
+ ],
+ "questions": [
+  {"q": "מה היה שם הנעורים של חיה?", "why": "בלי שם נעורים אי אפשר להמשיך בענף שלה", "ask": "מי שמחזיק את התעודות של סבא יוסף", "people": ["P9"]},
+  {"q": "האם שרה היא אחותו של יוסף?", "why": "היא מופיעה רק בדף העד", "ask": "", "people": ["P12"]}
+ ]
+}
