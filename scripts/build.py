@@ -5,16 +5,21 @@
   python build.py path/to/family.json --out page.html
 
 The page makes no network requests. Images named in sources[].file and people[].photo are embedded
-(paths are relative to the json file). Pillow is optional: with it, large images are shrunk.
+(paths are relative to the json file; a source may also list several pages in "files"). Pillow is optional: with it, large images are shrunk.
 The script stops with a list of problems if the data breaks a rule (see references/data-format.md).
 """
-import base64, io, json, mimetypes, sys
+import base64, datetime, io, json, mimetypes, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 GRADES = {"proven", "family", "probable", "possible", "open"}
 ROLES = {"born", "lived", "worked", "married", "passed", "died", "buried"}
 PRECISION = {"address", "neighbourhood", "site", "city", "country"}
+RTL = {"he", "ar", "fa", "yi", "ur"}
+
+
+def year(t):
+    m = re.search(r"\d{4}", str(t or "")); return int(m[0]) if m else 0
 
 
 def check(d):
@@ -22,32 +27,42 @@ def check(d):
     err, warn = [], []
     people = {p.get("id"): p for p in d.get("people", [])}
     sources = {s.get("id") for s in d.get("sources", [])}
-    if len(people) != len(d.get("people", [])): err.append("two people share an id, or a person has no id")
+    seen = set()
+    for p in d.get("people", []):
+        if not p.get("id"): err.append(f"a person has no id: {p.get('name')}")
+        elif p["id"] in seen: err.append(f"two people share the id '{p['id']}'")
+        seen.add(p.get("id"))
+    name = lambda i: f"{i} ({people[i].get('name')})" if i in people else f"'{i}'"
+    now = datetime.date.today().year
     if d.get("root") not in people: err.append(f"root '{d.get('root')}' is not a person id")
     for p in d.get("people", []):
         if not p.get("name"): err.append(f"{p.get('id')}: no name")
         if "living" not in p: warn.append(f"{p.get('id')} {p.get('name')}: 'living' not set (true/false). Treated as living in --share")
+        elif p["living"] is False and not p.get("died") and (not year(p.get("born")) or now - year(p.get("born")) < 110):
+            warn.append(f"{p.get('id')} {p.get('name')}: marked not living, but no death is recorded and the birth is unknown or under 110 years ago. Check before sharing")
     def refs(where, grade, srcs, need=True):
         if grade not in GRADES: err.append(f"{where}: grade '{grade}' is not one of {sorted(GRADES)}")
         for s in srcs or []:
             if s not in sources: err.append(f"{where}: source '{s}' does not exist")
-        if grade == "proven" and len(srcs or []) < 1: err.append(f"{where}: 'proven' with no source")
-        if grade == "proven" and len(srcs or []) == 1: warn.append(f"{where}: 'proven' on a single source. Two independent sources are the rule; else use 'probable'")
+        docs = [s for s in srcs or [] if not str(s).startswith("F")]
+        if grade == "proven" and not docs: err.append(f"{where}: 'proven' with no document (testimony ids, F..., do not count)")
+        if grade == "proven" and len(docs) == 1: warn.append(f"{where}: 'proven' on a single document. Two independent documents are the rule; else use 'probable'")
         if need and grade in ("probable", "possible") and not srcs: warn.append(f"{where}: no source listed")
     nparents = {}
     for i, l in enumerate(d.get("links", [])):
-        w = f"link {i}"
         if l.get("type") == "parent":
+            w = f"link {i + 1}, parent {name(l.get('parent'))} of {name(l.get('child'))}"
             for k in ("parent", "child"):
                 if l.get(k) not in people: err.append(f"{w}: {k} '{l.get(k)}' is not a person id")
             nparents[l.get("child")] = nparents.get(l.get("child"), 0) + 1
         elif l.get("type") == "spouse":
+            w = f"link {i + 1}, spouses {name(l.get('a'))} and {name(l.get('b'))}"
             for k in ("a", "b"):
                 if l.get(k) not in people: err.append(f"{w}: {k} '{l.get(k)}' is not a person id")
-        else: err.append(f"{w}: type must be 'parent' or 'spouse'")
+        else: w = f"link {i + 1}"; err.append(f"{w}: type must be 'parent' or 'spouse'")
         refs(w, l.get("grade"), l.get("sources"))
     for c, n in nparents.items():
-        if n > 2: err.append(f"{c}: {n} parents")
+        if n > 2: err.append(f"{name(c)}: {n} parents listed, at most 2")
     for pl in d.get("places", []):
         w = f"place {pl.get('id')}"
         if not isinstance(pl.get("lat"), (int, float)) or not isinstance(pl.get("lon"), (int, float)): err.append(f"{w}: lat/lon missing"); continue
@@ -82,16 +97,23 @@ def image(path, width=1400):
 def share(d):
     """Living (or not marked) people keep their name and place in the tree, nothing else."""
     living = {p["id"] for p in d["people"] if p.get("living", True)}
+    names = [p["name"] for p in d["people"] if p["id"] in living and len(p.get("name", "")) > 3]
     for p in d["people"]:
         if p["id"] in living:
-            for k in ("born", "died", "about", "photo", "aka", "sources"): p.pop(k, None)
+            for k in ("born", "died", "years", "about", "kin", "photo", "aka", "sources"): p.pop(k, None)
             p["living"] = True
+    for l in d.get("links", []):
+        if {l.get("a"), l.get("b")} & living: l.pop("year", None)
     for pl in d.get("places", []):
         pl["people"] = [e for e in pl.get("people", []) if e.get("person") not in living]
+    def about_living(s):   # listed in "people", or named in any of the texts
+        text = " ".join(str(v) for v in s.values() if isinstance(v, str))
+        return bool(set(s.get("people", [])) & living) or any(n in text for n in names)
     for k in ("stories", "timeline", "questions"):
-        d[k] = [s for s in d.get(k, []) if not (set(s.get("people", [])) & living)]
+        d[k] = [s for s in d.get(k, []) if not about_living(s)]
     for s in d.get("sources", []):
-        if set(s.get("people", [])) & living: s.pop("file", None); s.pop("quote", None)
+        if about_living(s):
+            for k in ("file", "files", "quote", "url"): s.pop(k, None)
     return d
 
 
@@ -107,23 +129,31 @@ def main():
         sys.exit(f"{len(err)} problem(s). Nothing was built.")
     is_share = "--share" in sys.argv
     if is_share: d = share(d)
+    missing = 0
     for s in d.get("sources", []):
-        if s.get("file"): s["img"] = image(src.parent / s["file"])
-        s.pop("file", None)
+        imgs = [image(src.parent / f) for f in [s.get("file"), *s.get("files", [])] if f]
+        missing += imgs.count(None)
+        s["imgs"] = [i for i in imgs if i]
+        if s["imgs"]: s["img"] = s["imgs"][0]
+        else: del s["imgs"]
+        s.pop("file", None); s.pop("files", None)
     for p in d.get("people", []):
-        if p.get("photo"): p["img"] = image(src.parent / p["photo"], 400)
+        if p.get("photo"):
+            p["img"] = image(src.parent / p["photo"], 400)
+            if not p["img"]: missing += 1; del p["img"]
         p.pop("photo", None)
     lang = d.get("lang", "he")
     html = (HERE.parent / "assets" / "template.html").read_text(encoding="utf-8")
     geo = (HERE.parent / "assets" / "world.json").read_text(encoding="utf-8")
     data = json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     title = d.get("title", "Family tree").replace("<", "").replace("&", "and")
-    html = (html.replace("{{TITLE}}", title).replace("{{LANG}}", lang).replace("{{DIR}}", "ltr" if lang == "en" else "rtl")
+    html = (html.replace("{{TITLE}}", title).replace("{{LANG}}", lang).replace("{{DIR}}", "rtl" if lang in RTL else "ltr")
             .replace("/*GEO*/null", geo.replace("</", "<\\/")).replace("/*DATA*/null", data))
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else src.with_name(src.stem + ("-share" if is_share else "") + ".html")
     out.write_text(html, encoding="utf-8")
     n = len(d.get("people", []))
-    print(f"OK: {out} ({out.stat().st_size // 1024} KB), {n} people, {len(d.get('places', []))} places, {len(d.get('sources', []))} sources" + (", share copy" if is_share else ""))
+    print(f"OK: {out} ({out.stat().st_size // 1024} KB), {n} people, {len(d.get('places', []))} places, {len(d.get('sources', []))} sources" + (", share copy" if is_share else "")
+          + (f". {missing} image file(s) were not found and are missing from the page" if missing else ""))
 
 
 if __name__ == "__main__":

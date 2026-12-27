@@ -146,6 +146,7 @@ dialog h3{font:500 21px/1.25 var(--serif);margin:0 0 4px}
 }
 @media(min-width:821px){.hrow{display:contents}}
 @media(prefers-reduced-motion:reduce){#hint{transition:none}}
+.kin{margin:2px 0 0;color:var(--dim);font-size:15px;font-style:italic}.det{margin:6px 0 0;color:var(--dim);font-size:15px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -180,7 +181,7 @@ dialog h3{font:500 21px/1.25 var(--serif);margin:0 0 4px}
 <script>
 const D=/*DATA*/null;
 const GEO=/*GEO*/null;
-const EN=D.lang==='en';
+const EN=D.lang!=='he';
 const TX=EN?{tree:'Tree',map:'Map',timeline:'Timeline',stories:'Stories',sources:'Documents',questions:'Open questions',fit:'Fit to screen',all:'All places',close:'Close',
  focusOn:'Centre the tree on: ',centre:'Centre the tree here',showMap:'Path on the map',showTree:'Open in the tree',routes:'Migration lines',path:'Path of a person…',
  born:'Born',lived:'Lived',dead:'Died and buried',everything:'All',jump:'Jump to:',world:'Whole world',several:'Several places',places:'places',people:'people',person:'person',
@@ -222,7 +223,7 @@ const parents=i=>(par[i]||[]).slice().sort((a,b)=>(P[a.i].sex==='f')-(P[b.i].sex
 const children=i=>(kids[i]||[]).slice().sort((a,b)=>yno(P[a.i].born)-yno(P[b.i].born));
 const siblings=i=>{const s=new Set();for(const p of par[i]||[])for(const k of kids[p.i]||[])if(k.i!==i)s.add(k.i);return [...s].sort((a,b)=>yno(P[a].born)-yno(P[b].born))};
 function yno(y){const m=/\d{4}/.exec(y||'');return m?+m[0]:9999}
-const years=p=>{if(p.living)return TX.living;if(!p.born&&!p.died)return '';const y=`${p.born||'?'} – ${p.died||(p.born&&yno(p.born)<1915?'?':'')}`.replace(/ – $/,'');return /^[\d?]/.test(y)?'\u2066'+y+'\u2069':y};
+const years=p=>{if(p.living)return TX.living;if(p.years)return p.years;if(!p.born&&!p.died)return '';const y=`${p.born||'?'} – ${p.died||(p.born&&yno(p.born)<1915?'?':'')}`.replace(/ – $/,'');return /^[\d?]/.test(y)?'\u2066'+y+'\u2069':y};
 const PL=D.places||[],byId={};
 const PREC={address:15.6,neighbourhood:14.2,site:13.4,city:11.2,country:5.6};
 const PR=Math.PI/180,mx=lon=>(lon+180)/360,my=lat=>{const s=Math.sin(lat*PR);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
@@ -241,7 +242,7 @@ const whoBtn=i=>P[i]?`<button class="who" data-p="${i}">${esc(P[i].name)}</butto
 const srcs=s=>{s=(s||[]).filter(i=>SRC[i]);return s.length?`<p class="src">${TX.srcs}:${s.map(i=>`<button data-src="${i}" title="${esc(SRC[i].title)}">${esc(i)}</button>`).join('')}</p>`:`<p class="src">${TX.noSrc}</p>`};
 function openSrc(i){const s=SRC[i];if(!s)return;
  dlg.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>${esc(s.title)}</h3><p class="k" style="margin:0;color:var(--dim);font-size:14px">${esc(i)}${s.kind?' · '+esc(s.kind):''}</p></div><button data-x>${TX.close}</button></div>`
-  +(s.img?`<img src="${s.img}" alt="">`:'')+(s.quote?`<p class="quote">${esc(s.quote)}</p>`:'')+(s.url?`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${TX.link}</a></p>`:'')
+  +(s.imgs||[]).map(u=>`<img src="${u}" alt="">`).join('')+(s.quote?`<p class="quote">${esc(s.quote)}</p>`:'')+(s.url?`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${TX.link}</a></p>`:'')
   +((s.people||[]).filter(x=>P[x]).length?`<p>${(s.people||[]).filter(x=>P[x]).map(whoBtn).join(' · ')}</p>`:'');
  dlg.showModal()}
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))dlg.close();const w=e.target.closest('[data-p]');if(w){dlg.close();go('tree');showPerson(w.dataset.p)}});
@@ -262,7 +263,7 @@ function showPerson(i){const p=P[i];if(!p)return;const st=stops(i),ss=srcOf(i);
  if(mode==='tree'){if(!document.querySelector(`.p[data-p="${i}"]`))setFocus(i);document.querySelectorAll('.p').forEach(e=>e.classList.toggle('on',e.dataset.p===i))}
  const list=(t,a)=>a.length?`<h3>${t}</h3><ul class="ent">${a.map(x=>`<li>${whoBtn(x.i)}<span class="yr">${esc(years(P[x.i]))}</span>${grade(x.g)}${x.g?srcs(x.s):''}</li>`).join('')}</ul>`:'';
  let h=`<div class="top"><div class="chips">${p.branch?`<span class="chip">${esc(p.branch)}</span>`:''}${p.living?`<span class="chip">${TX.living}</span>`:''}</div><button data-close>${TX.close}</button></div>`;
- h+=(p.img?`<img class="face" src="${p.img}" alt="">`:'')+`<h2>${esc(p.name)}</h2>${years(p)&&!p.living?`<p class="k">${esc(years(p))}</p>`:''}${p.aka?`<p class="k">${esc(p.aka)}</p>`:''}`;
+ h+=(p.img?`<img class="face" src="${p.img}" alt="">`:'')+`<h2>${esc(p.name)}</h2>${years(p)&&!p.living?`<p class="k">${esc(years(p))}</p>`:''}${p.aka?`<p class="k">${esc(p.aka)}</p>`:''}${p.kin?`<p class="kin">${esc(p.kin)}</p>`:''}`;
  if(p.about)h+=`<p style="white-space:pre-line">${esc(p.about)}</p>`;
  h+=`<div class="acts">${i!==F?`<button data-focus="${i}">${TX.centre}</button>`:''}${st.length?`<button data-path="${i}">${TX.showMap}</button>`:''}</div>`;
  h+=list(TX.parents,parents(i))+list(TX.spouses,sps[i]||[])+list(TX.children,children(i))+list(TX.siblings,siblings(i).map(x=>({i:x})));
@@ -313,7 +314,7 @@ const page=$('#vpage');
 const peopleLine=a=>{a=(a||[]).filter(i=>P[i]);return a.length?`<p>${a.map(whoBtn).join(' · ')}</p>`:''};
 function drawPage(m){let h='';
  if(m==='timeline'){const ev=(D.timeline||[]).slice().sort((a,b)=>yno(a.year)-yno(b.year));
-  h=`<h2>${TX.timeline}</h2><p class="sub">${TX.tlSub}</p><div class="tl">`+ev.map(e=>`<b>${esc(e.year||'')}</b><div class="card"><p style="margin:0">${esc(e.text)} ${grade(e.grade)}</p>${peopleLine(e.people)}${srcs(e.sources)}</div>`).join('')+`</div>`}
+  h=`<h2>${TX.timeline}</h2><p class="sub">${TX.tlSub}</p><div class="tl">`+ev.map(e=>`<b>${esc(e.year||'')}</b><div class="card"><p style="margin:0">${esc(e.text)} ${grade(e.grade)}</p>${e.detail?`<p class="det">${esc(e.detail)}</p>`:''}${peopleLine(e.people)}${srcs(e.sources)}</div>`).join('')+`</div>`}
  if(m==='stories')h=`<h2>${TX.stories}</h2><p class="sub">${TX.stSub}</p>`+(D.stories||[]).map(s=>`<div class="card"><h3>${esc(s.title)}</h3><span class="yr">${esc(s.year||'')}</span>${grade(s.grade)}<p>${esc(s.text)}</p>${peopleLine(s.people)}${(s.sources||[]).filter(i=>SRC[i]).length?docs(s.sources.filter(i=>SRC[i])):''}</div>`).join('');
  if(m==='sources')h=`<h2>${TX.sources} (${(D.sources||[]).length})</h2><p class="sub">${TX.srSub}</p>`+(D.sources||[]).map(s=>`<div class="card"><h3>${esc(s.title)}</h3><span class="yr">${esc(s.id)}${s.kind?' · '+esc(s.kind):''}</span>${s.quote?`<p class="quote">${esc(s.quote)}</p>`:''}${peopleLine(s.people)}<div class="docs">${s.img?`<button class="doc" data-src="${s.id}"><img src="${s.img}" alt="" loading="lazy"><span>${TX.open}</span></button>`:''}</div>${s.url?`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${TX.link}</a></p>`:''}</div>`).join('');
  if(m==='questions')h=`<h2>${TX.questions}</h2><p class="sub">${TX.qSub}</p>`+(D.questions||[]).map(q=>`<div class="card" style="--c:#9a7430"><h3>${esc(q.q)}</h3>${q.why?`<p>${TX.why}${esc(q.why)}</p>`:''}${q.ask?`<p class="un">${TX.ask}${esc(q.ask)}</p>`:''}${peopleLine(q.people)}</div>`).join('');
