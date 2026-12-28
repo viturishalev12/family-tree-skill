@@ -35,6 +35,7 @@ def check(d):
     name = lambda i: f"{i} ({people[i].get('name')})" if i in people else f"'{i}'"
     now = datetime.date.today().year
     if d.get("root") not in people: err.append(f"root '{d.get('root')}' is not a person id")
+    if d.get("tree_style", "branches") not in ("branches", "fan"): err.append(f"tree_style '{d.get('tree_style')}' must be 'branches' or 'fan'")
     for p in d.get("people", []):
         if not p.get("name"): err.append(f"{p.get('id')}: no name")
         if "living" not in p: warn.append(f"{p.get('id')} {p.get('name')}: 'living' not set (true/false). Treated as living in --share")

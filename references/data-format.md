@@ -7,6 +7,7 @@ One file holds everything the page shows. `scripts/build.py` checks it and refus
   "title": "משפחת כהן",
   "lang": "he",
   "root": "P1",
+  "tree_style": "branches",
   "people": [], "links": [], "sources": [], "places": [],
   "stories": [], "timeline": [], "questions": []
 }
@@ -14,6 +15,7 @@ One file holds everything the page shows. `scripts/build.py` checks it and refus
 
 - `lang`: `"he"` gives a right-to-left page with Hebrew buttons. Any other code (`"en"`, `"fr"`, `"ru"`, `"es"`, `"ar"`) gives English buttons, right-to-left for Arabic, Persian, Yiddish and Urdu. Write all text fields in the person's language.
 - `root`: the person the tree opens on, normally the person who asked. The reader can re-centre the tree on anyone.
+- `tree_style` (optional): the shape the tree opens in. `"branches"` (the default) shows the focus person with parents and earlier generations above, siblings and spouse beside, children below. `"fan"` shows a fan chart: the focus person in the middle and each generation of ancestors as one ring further out, father's side on the left, mother's on the right. A missing parent is drawn as an empty wedge with a question mark. The fan shows ancestors only; siblings, spouses and children are in the person's card. The page always has a button to switch between the two, so this only sets the first view. Ask the person which they prefer; the fan suits a family with many known generations and reads well on a phone.
 
 ## Grades
 

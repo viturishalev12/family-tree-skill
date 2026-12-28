@@ -27,7 +27,7 @@ python <this skill's folder>/scripts/build.py path/to/family.json            # f
 python <this skill's folder>/scripts/build.py path/to/family.json --share    # living people keep only their name
 ```
 
-`example/family.json` is a small invented family you can build and open to see the result. Do not write your own page from scratch: the template already joins the tree and the map (a person's card opens their path on the map, and a place on the map lists the people who were there and opens them in the tree).
+`example/family.json` is a small invented family you can build and open to see the result. Do not write your own page from scratch: the template already joins the tree and the map (a person's card opens their path on the map, and a place on the map lists the people who were there and opens them in the tree). The tree has two shapes, branches and a fan chart of ancestors, with a button to switch; `"tree_style": "fan"` in `family.json` makes the page open on the fan (see `references/data-format.md`).
 
 ## Start: one short conversation, then work
 

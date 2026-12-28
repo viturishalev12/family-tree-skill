@@ -12,6 +12,7 @@ A skill for an AI coding agent (Claude Code, Codex and similar). It researches y
 ## מה מקבלים
 
 - **עץ**: לוחצים על אדם ורואים מי ההורים, בני הזוג, הילדים והאחים, ומה ידוע עליו. אפשר למרכז את העץ על כל אחד.
+- **שתי צורות לעץ**: "ענפים", עם הורים, אחים, בני זוג וילדים, ו"מניפה", שבה האדם באמצע וכל דור של אבות ואמהות הוא טבעת נוספת. מחליפים ביניהן בכפתור.
 - **מפה**: כל מקום שבו נולדו, גרו או נקברו. לחיצה על אדם בעץ מציגה את המסלול שלו על המפה, ולחיצה על מקום במפה מציגה מי היה שם.
 - **דרגת ודאות לכל פרט**: מוכח במסמכים, לפי המשפחה, סביר או אפשרי בלבד. קו מלא, מקווקו או מנוקד.
 - **מסמכים**: ליד כל טענה כתוב על איזה מסמך היא נשענת, ואפשר לפתוח אותו.
@@ -86,7 +87,7 @@ python scripts/build.py example/family.json
 
 ## English
 
-**What it is.** Instructions, archive lists by region of origin, and a page template. Your agent asks a few questions about your family, searches archives that fit where the family lived, grades every claim (proven, family testimony, probable, possible), saves the documents, and builds one self-contained HTML file with a tree, a map, a timeline, stories and documents. Set `"lang": "en"` in `family.json` for an English, left-to-right page.
+**What it is.** Instructions, archive lists by region of origin, and a page template. Your agent asks a few questions about your family, searches archives that fit where the family lived, grades every claim (proven, family testimony, probable, possible), saves the documents, and builds one self-contained HTML file with a tree, a map, a timeline, stories and documents. The tree has two shapes, switched with a button: branches, and a fan chart of ancestors (`"tree_style": "fan"` opens on the fan). Set `"lang": "en"` in `family.json` for an English, left-to-right page.
 
 **Start.** In an empty folder, tell your agent:
 
